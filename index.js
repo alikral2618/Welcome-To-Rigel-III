@@ -1,7 +1,7 @@
 require("dotenv").config()
 
 // Welcome to Rigel III
-const { Client, GatewayIntentBits, PermissionsBitField } = require('discord.js');
+const { Client, GatewayIntentBits, PermissionsBitField, ActivityType } = require('discord.js'); // 🔥 ActivityType eklendi
 const { joinVoiceChannel } = require('@discordjs/voice');
 
 const client = new Client({
@@ -14,7 +14,35 @@ const client = new Client({
 });
 
 client.once('ready', () => {
-  console.log('Bot aktif!');
+  console.log(`${client.user.tag} aktif!`);
+
+  const setStatus = () => {
+    const statuses = [
+      '👀 Sunucuyu izliyor',
+      '⚙️ Komutları izliyor',
+      `🌐 ${client.guilds.cache.size} sunucuya bakıyor`,
+      '🎥 YouTube: @NextAli',
+      '🚀 Aktif!'
+    ];
+
+    const random = statuses[Math.floor(Math.random() * statuses.length)];
+
+    client.user.setPresence({
+      status: 'dnd',
+      activities: [{
+        name: random,
+        type: ActivityType.Watching
+      }]
+    });
+
+    console.log("Status:", random);
+  };
+
+  // 🔥 İlk çalıştır
+  setStatus();
+
+  // 🔄 10 saniyede bir değiştir
+  setInterval(setStatus, 10000);
 });
 
 client.on('messageCreate', async message => {
@@ -47,10 +75,10 @@ client.on('messageCreate', async message => {
       return message.reply('Lütfen 1 ile 100 arasında bir sayı gir!');
     }
 
-    // Kullanıcı ve bot yetki kontrolü
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.reply('Mesajları silmek için yetkin yok!');
     }
+
     if (!message.guild.members.me.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.reply('Botun mesajları silme yetkisi yok!');
     }
@@ -58,7 +86,7 @@ client.on('messageCreate', async message => {
     try {
       const deleted = await message.channel.bulkDelete(miktar, true);
       message.channel.send(`${deleted.size} mesaj başarıyla silindi!`).then(msg => {
-        setTimeout(() => msg.delete(), 5000); // 5 saniye sonra uyarıyı sil
+        setTimeout(() => msg.delete(), 5000);
       });
     } catch (err) {
       console.error(err);
@@ -67,6 +95,5 @@ client.on('messageCreate', async message => {
   }
 });
 
-// Bot tokenini buraya yaz
 console.log("TOKEN:", process.env.TOKEN);
 client.login(process.env.TOKEN);
